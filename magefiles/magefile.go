@@ -19,13 +19,6 @@ const (
 	workerPackage = "./cmd/session-cleanup-worker"
 )
 
-// golangciLintPkg is the `tool` dependency pinned in magefiles/go.mod (via
-// `go get -tool`) — go.sum-verified and reproducible. The repo-root
-// go.work links this module in for dependency resolution, so `go run` on
-// this import path works directly from the repo root: no ambient
-// PATH/nix-shell binary, no separate build step to manage.
-const golangciLintPkg = "github.com/golangci/golangci-lint/v2/cmd/golangci-lint"
-
 // Build compiles the plugin worker binary.
 func Build() error {
 	return sh.RunV("go", "build", "-o", workerBinary, workerPackage)
@@ -59,9 +52,13 @@ func Fmt() error {
 	return nil
 }
 
-// Lint runs golangci-lint against the main module.
+// Lint runs golangci-lint, the tool pinned in magefiles/go.mod, against the main module.
 func Lint() error {
-	return sh.RunV("go", "run", golangciLintPkg, "run", "./...")
+	bin, err := sh.Output("go", "-C", "magefiles", "tool", "-n", "golangci-lint")
+	if err != nil {
+		return err
+	}
+	return sh.RunV(bin, "run", "./...")
 }
 
 // Check runs everything a change should be gated on, in the order a
