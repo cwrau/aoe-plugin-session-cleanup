@@ -3,9 +3,16 @@ name: Release
 # Merging the release-please PR bumps .github/release-please/manifest.json. That
 # push creates the GitHub release and tag, then attaches a source archive and its
 # sha256, which Agent of Empires can install the plugin from (or from source).
+# Dispatching with `tag` skips release-please and attaches the assets to that
+# existing release instead, e.g. when an earlier publish run failed.
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to (re)build and attach the assets for, e.g. v0.1.1. Leave empty to run release-please.
+        required: false
+        type: string
   push:
     branches:
       - main
@@ -15,8 +22,10 @@ on:
 jobs:
   release_please:
     runs-on: ubuntu-latest
+    if: ${{ !inputs.tag }}
     permissions:
       contents: write
+      pull-requests: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
@@ -32,15 +41,20 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     needs: release_please
-    if: ${{ needs.release_please.outputs.release_created == 'true' }}
+    if: ${{ !cancelled() && (inputs.tag || needs.release_please.outputs.release_created == 'true') }}
     permissions:
       contents: write
     env:
-      TAG: ${{ needs.release_please.outputs.tag_name }}
+      TAG: ${{ inputs.tag || needs.release_please.outputs.tag_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.release_please.outputs.tag_name }}
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - name: Check the release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release view "${TAG}" --json tagName --jq .tagName
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
