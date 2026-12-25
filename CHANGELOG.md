@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.2](https://github.com/cwrau/aoe-plugin-session-cleanup/compare/v0.1.1...v0.1.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **release:** let release-please comment on and label the release PR, allow publishing an existing tag ([#12](https://github.com/cwrau/aoe-plugin-session-cleanup/issues/12)) ([a49b240](https://github.com/cwrau/aoe-plugin-session-cleanup/commit/a49b240911bb256decee1d6db7350186e0a5e2dd))
+
+
+### Miscellaneous Chores
+
+* **deps:** update googleapis/release-please-action digest to 27f1e90 ([#16](https://github.com/cwrau/aoe-plugin-session-cleanup/issues/16)) ([8779215](https://github.com/cwrau/aoe-plugin-session-cleanup/commit/8779215cc0c05174c29b81af29e6db941350edd7))
+* **deps:** update googleapis/release-please-action digest to 551209b ([#15](https://github.com/cwrau/aoe-plugin-session-cleanup/issues/15)) ([6e68be3](https://github.com/cwrau/aoe-plugin-session-cleanup/commit/6e68be38c2038c479d730b56759b47a59ce443b1))
+
 ## [0.1.1](https://github.com/cwrau/aoe-plugin-session-cleanup/compare/v0.1.0...v0.1.1) (2026-12-12)
 
 
